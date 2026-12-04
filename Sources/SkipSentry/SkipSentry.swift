@@ -91,6 +91,14 @@ public class SkipSentry {
             options.enableAppHangTracking = opts.enableAppHangTracking
             options.enableLogs = opts.enableLogs
             options.enableMetrics = opts.enableMetrics
+            if let rate = opts.sessionReplay.sessionSampleRate {
+                options.sessionReplay.sessionSampleRate = Float(rate)
+            }
+            if let rate = opts.sessionReplay.onErrorSampleRate {
+                options.sessionReplay.onErrorSampleRate = Float(rate)
+            }
+            options.sessionReplay.maskAllText = opts.sessionReplay.maskAllText
+            options.sessionReplay.maskAllImages = opts.sessionReplay.maskAllImages
             if let targets = opts.tracePropagationTargets { options.tracePropagationTargets = targets }
             let droppedHosts = opts.droppedFailedRequestHosts
             if !droppedHosts.isEmpty || opts.beforeSend != nil {
@@ -663,6 +671,10 @@ public class SkipSentry {
         // SKIP INSERT:     options.isReportHistoricalTombstones = opts.isReportHistoricalTombstones
         // SKIP INSERT:     options.logs.isEnabled = opts.enableLogs
         // SKIP INSERT:     options.metrics.isEnabled = opts.enableMetrics
+        // SKIP INSERT:     opts.sessionReplay.sessionSampleRate?.let { options.sessionReplay.setSessionSampleRate(it) }
+        // SKIP INSERT:     opts.sessionReplay.onErrorSampleRate?.let { options.sessionReplay.setOnErrorSampleRate(it) }
+        // SKIP INSERT:     options.sessionReplay.setMaskAllText(opts.sessionReplay.maskAllText)
+        // SKIP INSERT:     options.sessionReplay.setMaskAllImages(opts.sessionReplay.maskAllImages)
         // SKIP INSERT:     opts.tracePropagationTargets?.let { options.setTracePropagationTargets(it.kotlin(nocopy = true).map { t -> t as String }) }
         // SKIP INSERT:     if (hasDroppedHosts || opts.beforeSend != null) {
         // SKIP INSERT:         options.setBeforeSend { event, _ ->
@@ -716,6 +728,8 @@ public class SkipSentryOptions {
     /// `europe-west1-project.cloudfunctions.net`. Use for endpoints whose failures the app
     /// already reports itself, so Sentry doesn't receive a second, unstructured copy.
     public var droppedFailedRequestHosts: [String] = []
+    /// Session Replay configuration. Replay stays off until at least one sample rate is set.
+    public var sessionReplay = SkipSentryReplayOptions()
 
     /// A hook invoked for each event just before it is sent to Sentry, letting you
     /// inspect the event and decide whether to drop it (client-side noise filtering).
@@ -743,6 +757,25 @@ public class SkipSentryOptions {
     /// }
     /// ```
     public var beforeSend: ((SkipSentryEvent) -> SkipSentryEvent?)?
+
+    public init() { }
+}
+
+// MARK: - SkipSentryReplayOptions
+
+/// Session Replay options, available as ``SkipSentryOptions/sessionReplay``.
+///
+/// Mirrors iOS `SentryReplayOptions` and Android `SentryReplayOptions`. Both sample rates default
+/// to `nil`, which leaves replay disabled. Text and images are masked unless you opt out.
+public class SkipSentryReplayOptions {
+    /// Fraction of all sessions that are recorded (0.0 to 1.0).
+    public var sessionSampleRate: Double?
+    /// Fraction of sessions that are recorded from the moment an error occurs (0.0 to 1.0).
+    public var onErrorSampleRate: Double?
+    /// Whether all text is masked in recordings.
+    public var maskAllText: Bool = true
+    /// Whether all images are masked in recordings.
+    public var maskAllImages: Bool = true
 
     public init() { }
 }
