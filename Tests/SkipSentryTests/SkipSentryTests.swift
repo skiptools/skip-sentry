@@ -121,6 +121,22 @@ final class SkipSentryTests: XCTestCase {
         }
     }
 
+    func testSkipSentryReplayOptions() throws {
+        let opts = SkipSentryOptions()
+        XCTAssertNil(opts.sessionReplay.sessionSampleRate)
+        XCTAssertNil(opts.sessionReplay.onErrorSampleRate)
+        XCTAssertTrue(opts.sessionReplay.maskAllText)
+        XCTAssertTrue(opts.sessionReplay.maskAllImages)
+
+        opts.sessionReplay.sessionSampleRate = 0.1
+        opts.sessionReplay.onErrorSampleRate = 1.0
+        opts.sessionReplay.maskAllText = false
+        XCTAssertEqual(opts.sessionReplay.sessionSampleRate, 0.1)
+        XCTAssertEqual(opts.sessionReplay.onErrorSampleRate, 1.0)
+        XCTAssertFalse(opts.sessionReplay.maskAllText)
+        XCTAssertTrue(opts.sessionReplay.maskAllImages)
+    }
+
     func testSkipSentryExtendedOptions() throws {
         let opts = SkipSentryOptions()
         XCTAssertNil(opts.tracesSampleRate)

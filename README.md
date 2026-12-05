@@ -83,6 +83,20 @@ SkipSentry.start { options in
 }
 ```
 
+### Session Replay
+
+Session Replay is off until you set a sample rate. Text and images are masked by default.
+
+```swift
+SkipSentry.start { options in
+    options.dsn = "https://examplePublicKey@o0.ingest.sentry.io/0"
+    options.sessionReplay.sessionSampleRate = 0.1   // record 10% of sessions
+    options.sessionReplay.onErrorSampleRate = 1.0   // record every session that hits an error
+    options.sessionReplay.maskAllText = true
+    options.sessionReplay.maskAllImages = true
+}
+```
+
 ### Filtering Events Before They're Sent
 
 Use `beforeSend` to inspect each event on-device and decide whether to drop it —
@@ -252,7 +266,17 @@ All methods are static on the `SkipSentry` class.
 | `sessionTrackingIntervalMillis` | `Int?` | `nil` | Session tracking interval (ms) |
 | `attachStacktrace` | `Bool` | `true` | Attach stack traces to events |
 | `enableAppHangTracking` | `Bool` | `true` | Detect app hangs (iOS only) |
+| `sessionReplay` | `SkipSentryReplayOptions` | all rates `nil` | Session Replay settings, see below |
 | `beforeSend` | `((SkipSentryEvent) -> SkipSentryEvent?)?` | `nil` | Inspect each event and drop it (return `nil`) or send it (return the event) |
+
+### SkipSentryReplayOptions
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `sessionSampleRate` | `Double?` | `nil` | Fraction of all sessions recorded (0.0–1.0) |
+| `onErrorSampleRate` | `Double?` | `nil` | Fraction of sessions recorded when an error occurs (0.0–1.0) |
+| `maskAllText` | `Bool` | `true` | Mask all text in recordings |
+| `maskAllImages` | `Bool` | `true` | Mask all images in recordings |
 
 ### SkipSentryLevel
 
