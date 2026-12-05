@@ -91,6 +91,8 @@ public class SkipSentry {
             options.enableAppHangTracking = opts.enableAppHangTracking
             options.enableLogs = opts.enableLogs
             options.enableMetrics = opts.enableMetrics
+            // Session Replay only exists in sentry-cocoa on iOS and tvOS.
+            #if os(iOS) || os(tvOS)
             if let rate = opts.sessionReplay.sessionSampleRate {
                 options.sessionReplay.sessionSampleRate = Float(rate)
             }
@@ -99,6 +101,7 @@ public class SkipSentry {
             }
             options.sessionReplay.maskAllText = opts.sessionReplay.maskAllText
             options.sessionReplay.maskAllImages = opts.sessionReplay.maskAllImages
+            #endif
             if let targets = opts.tracePropagationTargets { options.tracePropagationTargets = targets }
             let droppedHosts = opts.droppedFailedRequestHosts
             if !droppedHosts.isEmpty || opts.beforeSend != nil {
